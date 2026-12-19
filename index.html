@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Amendment Machine: 13, 14, 15</title>
+<style>
+  :root {
+    --navy: #1B2A4A; --navy2: #10203C; --paper: #F5F7FA; --white: #FFFFFF;
+    --steel: #2E74B5; --steel-text: #24609A; --crimson: #B23A48; --gold: #C9A227; --green: #2F7D4F;
+    --ink: #22283A; --slate: #5B6770; --line: #C9D3E2; --mist: #E9F1F8;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { font-size: 17px; }
+  html, body { min-height: 100%; }
+  body {
+    font-family: "Segoe UI", Verdana, system-ui, -apple-system, Arial, sans-serif;
+    background: var(--paper); color: var(--ink); line-height: 1.5;
+    display: flex; flex-direction: column; min-height: 100vh;
+    overflow-wrap: break-word;
+  }
+  h1, h2, h3, .display { font-family: Georgia, "Times New Roman", serif; }
+  button { font-family: inherit; cursor: pointer; color: inherit; }
+  button:focus-visible, a:focus-visible, [tabindex]:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  img, svg { max-width: 100%; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  .btn { border: none; border-radius: 10px; padding: 12px 22px; font-size: 17px; font-weight: 700; min-height: 48px; }
+  .btn.primary { background: var(--navy); color: #fff; }
+  .btn.primary:hover { background: var(--navy2); }
+  .btn.secondary { background: #fff; color: var(--steel-text); border: 2px solid var(--steel); }
+  .btn.secondary:hover { background: var(--mist); }
+  .btn.big { font-size: 20px; padding: 15px 32px; }
+  .btn:disabled { opacity: 0.45; cursor: default; }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 12px 14px 26px; width: 100%; }
+
+  /* ---- title ---- */
+  #screen-title { text-align: center; padding: 20px 16px 30px; max-width: 820px; margin: 0 auto; }
+  .hero-wrap { border-radius: 14px; overflow: hidden; box-shadow: 0 6px 24px rgba(16,32,60,0.25); background: linear-gradient(135deg, var(--navy), var(--navy2)); }
+  .hero-wrap svg { display: block; width: 100%; height: auto; }
+  .hero-wrap .hero-img { display: none; width: 100%; height: auto; }
+  .hero-wrap.has-img .hero-img { display: block; }
+  .hero-wrap.has-img svg { display: none; }
+  #screen-title h1 { font-size: 30px; color: var(--navy); margin-top: 20px; line-height: 1.2; }
+  .subtitle { font-size: 19px; color: var(--steel-text); margin-top: 6px; }
+  .intro-blurb { font-size: 18.5px; max-width: 640px; margin: 16px auto 0; }
+  #startBtn { margin-top: 24px; }
+
+  /* ---- header ---- */
+  .app-head {
+    background: linear-gradient(135deg, var(--navy), var(--navy2)); color: #fff; border-radius: 14px;
+    padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;
+  }
+  .app-head h1 { font-size: 20px; font-weight: 700; }
+  .app-head .head-sub { font-size: 16px; color: #C7D3E8; margin-top: 2px; }
+  .head-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .pill-btn {
+    background: rgba(255,255,255,0.14); color: #fff; border: 1.5px solid rgba(255,255,255,0.45);
+    border-radius: 999px; padding: 10px 18px; font-size: 15.5px; font-weight: 700; min-height: 44px;
+  }
+  .pill-btn:hover { background: rgba(255,255,255,0.26); }
+  .counter { background: rgba(255,255,255,0.14); border-radius: 999px; padding: 8px 14px; font-size: 15px; font-weight: 700; }
+  .counter .star { color: var(--gold); }
+
+  .card { background: #fff; border-radius: 14px; box-shadow: 0 3px 16px rgba(16,32,60,0.13); padding: 18px; }
+  .callout-gold { background: #FBF6E3; border: 2px solid var(--gold); border-radius: 12px; padding: 10px 14px; font-size: 16.5px; color: var(--navy); }
+  .callout-gold b.tag { display: block; font-size: 14px; letter-spacing: .5px; text-transform: uppercase; color: #7a5c14; margin-bottom: 2px; }
+  .callout-blue { background: var(--mist); border-left: 6px solid var(--steel); border-radius: 10px; padding: 12px 16px; font-size: 16.5px; }
+  .callout-red { background: #FBF2F3; border-left: 6px solid var(--crimson); border-radius: 10px; padding: 12px 16px; font-size: 16.5px; }
+  .muted { color: var(--slate); font-size: 16px; }
+
+  /* ---- terms ---- */
+  .term-btn { background: none; border: none; color: #24609A; font: inherit; font-weight: 700; text-decoration: underline dotted 2px; text-underline-offset: 3px; padding: 0; min-height: 0; }
+  .term-def { display: none; background: var(--mist); border-radius: 8px; font-size: 16px; color: var(--navy); padding: 7px 10px; margin: 4px 0 6px; }
+  .term-def.show { display: block; }
+
+  /* ---- overlays ---- */
+  .overlay { display: none; position: fixed; inset: 0; background: rgba(16,20,32,0.72); align-items: flex-start; justify-content: center; padding: 24px 14px; overflow-y: auto; z-index: 50; }
+  .overlay.show { display: flex; }
+  .overlay-card { background: #fff; border-radius: 16px; max-width: 760px; width: 100%; padding: 22px 22px 26px; box-shadow: 0 10px 40px rgba(0,0,0,0.35); position: relative; }
+  .overlay-close { position: absolute; top: 12px; right: 12px; background: #EEF1F6; border: none; color: var(--navy); width: 44px; height: 44px; border-radius: 50%; font-size: 20px; font-weight: 700; }
+  .overlay-close:hover { background: #DCE3EE; }
+  .overlay-title { font-size: 24px; color: var(--navy); margin-bottom: 6px; padding-right: 48px; line-height: 1.25; }
+  .overlay-intro { font-size: 17px; color: var(--slate); margin-bottom: 16px; }
+
+  /* ---- quiz ---- */
+  .q-progress { font-size: 16px; color: var(--slate); font-weight: 700; margin-bottom: 6px; }
+  .q-text { font-size: 19px; font-weight: 700; color: var(--navy); margin-bottom: 14px; }
+  .opt-list { display: flex; flex-direction: column; gap: 10px; }
+  .opt-btn { background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 13px 16px; font-size: 17px; text-align: left; min-height: 50px; color: var(--ink); }
+  .opt-btn:hover:not(:disabled) { border-color: var(--steel); background: #F3F8FC; }
+  .opt-btn.wrong { border-color: var(--crimson); background: #FBF2F3; }
+  .opt-btn.right { border-color: var(--green); background: #EEF7F1; }
+  .opt-btn:disabled { opacity: 0.8; cursor: default; }
+  .q-feedback { margin-top: 14px; font-size: 16.5px; border-radius: 10px; padding: 12px 14px; display: none; }
+  .q-feedback.retry { background: #FFF5E4; color: #7a5c14; display: block; }
+  .q-feedback.reveal { background: #EEF7F1; color: #1e5734; display: block; }
+  .q-feedback.reveal strong { color: var(--green); }
+  .q-next { margin-top: 16px; text-align: right; display: none; }
+  .quiz-done { text-align: center; display: none; }
+  .quiz-done h3 { font-size: 22px; color: var(--navy); margin-bottom: 10px; }
+  .stars { font-size: 30px; color: var(--gold); letter-spacing: 4px; margin: 8px 0 12px; }
+
+  footer { text-align: center; font-size: 16px; color: var(--slate); padding: 16px 14px 22px; }
+
+  @keyframes tickIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .shake { animation: shake 0.35s ease; }
+  .fade-in { animation: tickIn 0.35s ease; }
+
+  @media (max-width: 680px) {
+    #screen-title h1 { font-size: 25px; }
+    .app-head h1 { font-size: 18px; }
+    .overlay-card { padding: 18px 16px 22px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+  .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .match-col { display: flex; flex-direction: column; gap: 8px; }
+  .match-btn.picked { border-color: var(--steel); background: var(--mist); box-shadow: 0 0 0 2px var(--steel); }
+  @media (max-width: 520px) { .match-grid { grid-template-columns: 1fr; } }
+
+  .stage { max-width: 900px; margin: 0 auto; }
+  .machine-card { background: #fff; border-radius: 14px; box-shadow: 0 3px 16px rgba(16,32,60,.13); padding: 14px 14px 18px; text-align: center; }
+  .chain { display: flex; justify-content: center; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 15px; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+  .chain span.c { background: var(--mist); border-radius: 999px; padding: 4px 12px; }
+  .chain span.a { color: var(--steel-text); }
+  .gears-wrap { position: relative; }
+  .gears-wrap.shudder { animation: shud .45s linear 2; }
+  @keyframes shud { 0%,100% { transform: translate(0,0); } 20% { transform: translate(-3px,1px); } 40% { transform: translate(3px,-1px); } 60% { transform: translate(-2px,-1px); } 80% { transform: translate(2px,1px); } }
+  @media (prefers-reduced-motion: reduce) { .gears-wrap.shudder { animation: none; } }
+  .gv-h { display: block; } .gv-v { display: none; }
+  .gearsvg { width: 100%; max-width: 640px; height: auto; margin: 0 auto; }
+  .gv-v .gearsvg { max-width: 260px; }
+  .gear { cursor: pointer; outline: none; }
+  .gear .body { fill: var(--steel); stroke: var(--steel); stroke-width: 2; stroke-linejoin: round; transition: stroke .3s; }
+  .gear .face { fill: var(--navy); }
+  .gear:focus-visible { outline: none; } .gear:focus-visible .face { stroke: var(--gold); stroke-width: 5; }
+  .gear.v .body { stroke: var(--gold); stroke-width: 6; }
+  .gear:hover .body { fill: #3d86c8; }
+  .rot { transition: transform .8s cubic-bezier(.3,.7,.3,1); }
+  .gtext { pointer-events: none; font-family: Georgia, serif; fill: #fff; text-anchor: middle; }
+  .gnum { font-size: 34px; font-weight: 700; } .gword { font-size: 17px; font-weight: 700; letter-spacing: 1.5px; font-family: "Segoe UI", Verdana, sans-serif; }
+  .gtap { font-size: 11px; fill: #C7D3E8; font-family: "Segoe UI", Verdana, sans-serif; }
+  .under { font-size: 15.5px; color: var(--slate); margin-top: 6px; }
+  .run-area { margin-top: 12px; }
+  .run-area .btn { display: none; }
+  .run-area .btn.show { display: inline-block; }
+  .tabs { display: flex; gap: 6px; margin: 10px 0 12px; border-bottom: 2px solid var(--line); }
+  .tabs button { flex: 1; min-height: 48px; border: none; border-bottom: 5px solid transparent; background: transparent; font-size: 15.5px; font-weight: 700; color: var(--slate); padding: 6px 4px; }
+  .tabs button[aria-selected="true"] { color: var(--navy); border-bottom-color: var(--steel); }
+  .tabs button.sandtab[aria-selected="true"] { border-bottom-color: var(--slate); }
+  .gh { display: flex; align-items: center; gap: 12px; }
+  .gh .big { font-family: Georgia, serif; font-size: 44px; font-weight: 700; color: var(--navy); line-height: 1; }
+  .gh .wd { font-size: 24px; font-family: Georgia, serif; font-weight: 700; color: var(--steel-text); }
+  .gh small { display: block; font-size: 14px; color: var(--slate); font-family: "Segoe UI", Verdana, sans-serif; font-weight: 400; }
+  .plainbig { font-family: Georgia, serif; font-size: 22px; color: var(--navy); line-height: 1.35; margin: 4px 0 10px; }
+  .foot { background: var(--paper); border: 2px solid var(--line); border-radius: 10px; margin: 8px 0; }
+  .foot > button { width: 100%; text-align: left; background: transparent; border: none; padding: 10px 12px; font-size: 16px; font-weight: 700; color: var(--steel-text); min-height: 44px; }
+  .foot .fb { display: none; padding: 0 12px 10px; font-size: 16.5px; }
+  .foot.open .fb { display: block; }
+  .sandcard { background: #EEF0F2; border-left: 6px solid var(--slate); border-radius: 10px; padding: 10px 14px; margin: 8px 0; font-size: 17px; }
+  .sandcard b { color: #475159; display: block; margin-bottom: 2px; }
+  .hookbox { margin-top: 10px; }
+  .panel p { font-size: 17.5px; margin-bottom: 8px; }
+  .machine-modal { text-align: center; }
+  .mm-chain { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+  .mm-chip { background: #E3E9F1; border-radius: 10px; padding: 10px 4px; font-weight: 700; font-size: 15px; color: #98A2B3; border: 2px solid transparent; transition: all .5s; }
+  .mm-chip.on { background: var(--navy); color: #fff; border-color: var(--gold); }
+  .mm-chip.stuck { background: #EEF0F2; color: var(--slate); border-color: var(--slate); }
+  .mm-wheel { margin: 8px auto; display: block; width: 150px; height: 150px; }
+  .mm-cap { min-height: 96px; font-size: 18px; font-family: Georgia, serif; color: var(--navy); background: var(--mist); border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; justify-content: center; }
+  .mm-year { font-family: Georgia, serif; font-size: 38px; color: var(--navy); font-weight: 700; }
+  .revels { fill: var(--gold); }
+  .sand-dot { fill: #5B6770; }
+  @media (max-width: 640px) {
+    .gv-h { display: none; } .gv-v { display: block; }
+    .tabs button { font-size: 13.5px; }
+    .mm-chain { grid-template-columns: 1fr 1fr; }
+    .plainbig { font-size: 20px; }
+    .overlay-card { padding-top: 40px; }
+  }
+</style>
+</head>
+<body>
+<main id="main">
+
+<section id="screen-title" class="screen active">
+  <div class="hero-wrap">
+    <img class="hero-img" src="assets/hero.jpg" alt="The U.S. Capitol at dawn in 1865, with its new iron dome still wrapped in scaffolding and a crane, and mist over the city." width="1600" height="900" onload="this.parentNode.classList.add('has-img')" onerror="this.remove()">
+    <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three meshed gears labeled 13, 14, and 15, in front of the U.S. Capitol dome.">
+      <rect width="640" height="300" fill="#10203C"/>
+      <circle cx="320" cy="120" r="70" fill="#1B2A4A"/><rect x="270" y="160" width="100" height="70" fill="#2b3c60"/><path d="M262 160 Q320 20 378 160Z" fill="#E9F1F8"/><rect x="314" y="40" width="12" height="26" fill="#E9F1F8"/>
+      <g id="hg"></g>
+    </svg>
+  </div>
+  <h1>The Amendment Machine: 13, 14, 15</h1>
+  <p class="subtitle">FREE. CITIZEN. VOTE.</p>
+  <p class="intro-blurb">After the Civil War, Congress changed the Constitution three times. Turn the three gears, and see what each promise did, and how people tried to jam the gears.</p>
+  <button class="btn primary big" id="startBtn" type="button">Start the Machine</button>
+</section>
+
+<section id="screen-main" class="screen">
+  <div class="wrap"><div class="stage">
+    <div class="app-head">
+      <div><h1>The Amendment Machine</h1><div class="head-sub">FREE · CITIZEN · VOTE: the Reconstruction trilogy</div></div>
+      <div class="head-actions"><span class="counter" aria-live="polite"><span class="star">★</span> <span id="cnt">0</span>/3 gears</span><button class="pill-btn" id="quizBtn" type="button">❓ Which Amendment?</button></div>
+    </div>
+    <div class="machine-card">
+      <div class="chain" aria-label="When all three gears turn, the chain runs"><span class="c">Free</span><span class="a">→</span><span class="c">Citizen</span><span class="a">→</span><span class="c">Voter</span><span class="a">→</span><span class="c">Office-holder</span></div>
+      <div class="gears-wrap" id="gw"><div class="gv-h" id="gvh"></div><div class="gv-v" id="gvv"></div></div>
+      <p class="under" id="under">Tap a gear to turn it and open its card.</p>
+      <div class="run-area"><button class="btn primary big" id="runBtn" type="button">⚙️ Run the Machine</button></div>
+    </div>
+    <div class="callout-blue" style="margin-top:14px">Congress built these three amendments as one big change to the Constitution. The 14th was an insurance policy: rights written where no president or state could easily erase them.</div>
+  </div></div>
+</section>
+
+<div class="overlay" id="gOverlay" role="dialog" aria-modal="true" aria-labelledby="gTitle">
+  <div class="overlay-card"><button class="overlay-close" type="button" aria-label="Close">✕</button><div id="gBody"></div></div>
+</div>
+<div class="overlay" id="runOverlay" role="dialog" aria-modal="true" aria-labelledby="runTitle">
+  <div class="overlay-card machine-modal">
+    <button class="overlay-close" type="button" aria-label="Close">✕</button>
+    <h2 class="overlay-title" id="runTitle">Run the Machine</h2>
+    <div class="mm-year" id="mmYear" aria-live="polite">1865</div>
+    <div class="mm-chain" id="mmChain"><div class="mm-chip" data-k="0">FREE</div><div class="mm-chip" data-k="1">CITIZEN</div><div class="mm-chip" data-k="2">VOTER</div><div class="mm-chip" data-k="3">OFFICE-HOLDER</div></div>
+    <svg class="mm-wheel" viewBox="0 0 150 150" aria-hidden="true"><g id="wheel"><circle cx="75" cy="75" r="62" fill="none" stroke="#2E74B5" stroke-width="10"/><g stroke="#2E74B5" stroke-width="6"><line x1="75" y1="13" x2="75" y2="137"/><line x1="13" y1="75" x2="137" y2="75"/><line x1="31" y1="31" x2="119" y2="119"/><line x1="119" y1="31" x2="31" y2="119"/></g><circle id="rv" class="revels" cx="75" cy="13" r="9" opacity="0"/></g><g id="sandg"></g><circle cx="75" cy="75" r="31" fill="#1B2A4A"/><text x="75" y="79" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff" font-family="Segoe UI,Verdana,sans-serif">DEMOCRACY</text></svg>
+    <div class="mm-cap" id="mmCap" role="status"></div>
+    <div style="margin-top:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn secondary" id="mmSkip" type="button">Skip to the end</button><button class="btn primary" id="mmAgain" type="button">Run it again</button></div>
+  </div>
+</div>
+<div class="overlay" id="quizOverlay" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
+  <div class="overlay-card">
+    <button class="overlay-close" type="button" aria-label="Close">✕</button>
+    <h2 class="overlay-title" id="quizTitle">Which Amendment?</h2>
+    <p class="overlay-intro">Read the situation. Tap the amendment that applies. Practice only. Nothing is saved or sent.</p>
+    <div id="quizRoot"></div>
+  </div>
+</div>
+
+</main>
+<footer>Made for 8th Grade U.S. History · TEKS 8.16A, 8.16B, 8.9C, 8.18C, 8.29B</footer>
+
+<script>
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function el(tag, attrs, html) {
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs) { if (k === 'class') e.className = attrs[k]; else if (k === 'text') e.textContent = attrs[k]; else e.setAttribute(k, attrs[k]); }
+  if (html != null) e.innerHTML = html;
+  return e;
+}
+const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* [term] markup -> tap-for-plain-words buttons. TERMS must be defined by each app. */
+function termDefs() { return (typeof TERMS !== 'undefined') ? TERMS : (window.TERMS || {}); }
+function findTerm(key) {
+  const T = termDefs(); if (T[key]) return key;
+  const k = String(key).trim().toLowerCase();
+  for (const n in T) if (n.toLowerCase() === k) return n;
+  return null;
+}
+function termify(text) {
+  if (!text) return '';
+  return String(text).replace(/\[([^\]]+)\]/g, (m, key) => {
+    const name = findTerm(key);
+    if (!name) return key;
+    return '<button type="button" class="term-btn" aria-expanded="false" data-term="' + esc(name) + '">' + esc(key) + '</button>';
+  });
+}
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('.term-btn');
+  if (!t) return;
+  const key = t.getAttribute('data-term');
+  let def = t.nextElementSibling;
+  if (!def || !def.classList || !def.classList.contains('term-def')) {
+    def = document.createElement('span');
+    def.className = 'term-def';
+    def.innerHTML = '<strong>' + esc(key) + '</strong> — ' + esc(TERMS[key]);
+    let anchor = t; const nx = t.nextSibling;
+    if (nx && nx.nodeType === 3) { const pm = nx.nodeValue.match(/^[,.;:!?)\]"\u201D\u2019']+/); if (pm) { nx.splitText(pm[0].length); anchor = nx; } }
+    anchor.parentNode.insertBefore(def, anchor.nextSibling);
+  }
+  const showing = def.classList.toggle('show');
+  t.setAttribute('aria-expanded', String(showing));
+});
+
+/* overlays (modal dialogs) */
+const overlayStack = [];
+function openOverlay(id) {
+  const o = $(id);
+  o._opener = document.activeElement;
+  o.classList.add('show');
+  overlayStack.push(o);
+  const c = o.querySelector('.overlay-close');
+  if (c) c.focus();
+  const card = o.querySelector('.overlay-card'); if (card) card.scrollTop = 0;
+  o.scrollTop = 0;
+}
+function closeOverlay(id) {
+  const o = typeof id === 'string' ? $(id) : id;
+  if (!o || !o.classList.contains('show')) return;
+  o.classList.remove('show');
+  const i = overlayStack.indexOf(o); if (i >= 0) overlayStack.splice(i, 1);
+  if (o._opener && o._opener.focus) { try { o._opener.focus(); } catch (e) {} }
+}
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && overlayStack.length) closeOverlay(overlayStack[overlayStack.length - 1]);
+  if (e.key === 'Tab' && overlayStack.length) {
+    const o = overlayStack[overlayStack.length - 1];
+    const f = o.querySelectorAll('button:not([disabled]), [tabindex="0"], input, a[href]');
+    const vis = Array.prototype.filter.call(f, (n) => n.offsetParent !== null);
+    if (!vis.length) return;
+    const first = vis[0], last = vis[vis.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    else if (!o.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+  }
+});
+function wireOverlay(id) {
+  const o = $(id);
+  const x = o.querySelector('.overlay-close');
+  if (x) x.addEventListener('click', () => closeOverlay(o));
+  o.addEventListener('click', (e) => { if (e.target === o) closeOverlay(o); });
+}
+
+/* Generic multiple-choice quiz (ungraded; first try counts for stars, nothing stored).
+   items: [{prompt, options:[...], answerIndex, why, retry?}] */
+function runQuiz(root, items, opts) {
+  opts = opts || {};
+  const retryLine = opts.retryLine || 'Not quite. Look again and give it one more try.';
+  const revealPrefix = opts.revealPrefix || 'The answer:';
+  const order = opts.keepOrder ? items.slice() : shuffle(items);
+  let qi = 0, firstTry = 0, retried = false;
+  root.innerHTML =
+    '<div class="quiz-main"><div class="q-progress" aria-live="polite"></div><div class="q-text"></div><div class="opt-list"></div>' +
+    '<div class="q-feedback" role="status"></div><div class="q-next"><button type="button" class="btn primary">Next →</button></div></div>' +
+    '<div class="quiz-done"><h3></h3><div class="stars" aria-hidden="true"></div><p class="done-msg" style="font-size:17px;margin-bottom:16px"></p><button type="button" class="btn primary again">Play again</button></div>';
+  const main = root.querySelector('.quiz-main'), done = root.querySelector('.quiz-done');
+  const prog = root.querySelector('.q-progress'), qt = root.querySelector('.q-text'), ol = root.querySelector('.opt-list');
+  const fb = root.querySelector('.q-feedback'), nextWrap = root.querySelector('.q-next'), nextBtn = nextWrap.querySelector('button');
+  function show() {
+    const it = order[qi]; retried = false;
+    main.style.display = 'block'; done.style.display = 'none';
+    prog.textContent = 'Question ' + (qi + 1) + ' of ' + order.length;
+    qt.innerHTML = termify(it.prompt);
+    ol.innerHTML = '';
+    const idxs = shuffle(it.options.map((_, i) => i));
+    idxs.forEach((oi) => {
+      const b = el('button', { class: 'opt-btn', type: 'button' }); b.innerHTML = termify(it.options[oi]);
+      b.addEventListener('click', (ev) => { if (ev.target.closest('.term-btn')) return; answer(oi, b, it); });
+      b.dataset.oi = oi; ol.appendChild(b);
+    });
+    fb.className = 'q-feedback'; fb.innerHTML = ''; nextWrap.style.display = 'none';
+    nextBtn.textContent = qi === order.length - 1 ? 'Finish' : 'Next →';
+  }
+  function answer(oi, btn, it) {
+    const bs = ol.querySelectorAll('.opt-btn');
+    if (oi === it.answerIndex) {
+      btn.classList.add('right'); bs.forEach((b) => b.disabled = true);
+      if (!retried) firstTry++;
+      fb.className = 'q-feedback reveal'; fb.innerHTML = '<strong>Yes!</strong> ' + termify(it.why);
+      nextWrap.style.display = 'block'; nextBtn.focus(); return;
+    }
+    btn.classList.add('wrong'); btn.disabled = true; btn.classList.add('shake');
+    if (!retried) { retried = true; fb.className = 'q-feedback retry'; fb.textContent = it.retry || retryLine; return; }
+    bs.forEach((b) => { b.disabled = true; if (+b.dataset.oi === it.answerIndex) b.classList.add('right'); });
+    fb.className = 'q-feedback reveal';
+    fb.innerHTML = '<strong>' + esc(revealPrefix) + '</strong> ' + esc(it.options[it.answerIndex]) + '. ' + termify(it.why);
+    nextWrap.style.display = 'block'; nextBtn.focus();
+  }
+  nextBtn.addEventListener('click', () => { qi++; if (qi >= order.length) finish(); else show(); });
+  function finish() {
+    main.style.display = 'none'; done.style.display = 'block';
+    done.querySelector('h3').textContent = opts.doneTitle || 'Nice work!';
+    const n = order.length, st = Math.round(firstTry / n * 5);
+    done.querySelector('.stars').textContent = '★'.repeat(st) + '☆'.repeat(5 - st);
+    done.querySelector('.done-msg').textContent = firstTry + ' of ' + n + ' right on the first try. ' + (opts.doneMsg || 'This is just for practice. Nothing is saved or sent.');
+    done.querySelector('.again').focus();
+  }
+  done.querySelector('.again').addEventListener('click', () => { qi = 0; firstTry = 0; show(); });
+  show();
+  return { restart: () => { qi = 0; firstTry = 0; show(); } };
+}
+
+/* Tap-to-match: pick a term on the left, then its partner on the right. */
+function runMatch(root, pairs, opts) {
+  opts = opts || {};
+  const L = pairs.map((p, i) => ({ i, text: p.left })), R = shuffle(pairs.map((p, i) => ({ i, text: p.right })));
+  let sel = null, matched = 0, misses = 0;
+  root.innerHTML = '<p class="muted" style="margin-bottom:10px">' + esc(opts.help || 'Tap one on the left. Then tap its match on the right.') + '</p>' +
+    '<div class="match-grid"><div class="match-col ml"></div><div class="match-col mr"></div></div><div class="q-feedback" role="status"></div>';
+  const ml = root.querySelector('.ml'), mr = root.querySelector('.mr'), fb = root.querySelector('.q-feedback');
+  function mk(o, side) { const b = el('button', { class: 'opt-btn match-btn', type: 'button' }); b.innerHTML = termify(o.text); b.dataset.i = o.i; b.dataset.side = side; return b; }
+  L.forEach((o) => ml.appendChild(mk(o, 'l'))); R.forEach((o) => mr.appendChild(mk(o, 'r')));
+  root.addEventListener('click', (e) => {
+    const b = e.target.closest('.match-btn'); if (!b || b.disabled || e.target.closest('.term-btn')) return;
+    if (b.dataset.side === 'l') {
+      ml.querySelectorAll('.match-btn').forEach((x) => x.classList.remove('picked'));
+      b.classList.add('picked'); sel = b; fb.className = 'q-feedback'; return;
+    }
+    if (!sel) { fb.className = 'q-feedback retry'; fb.textContent = 'Pick one on the left first.'; return; }
+    if (sel.dataset.i === b.dataset.i) {
+      sel.classList.remove('picked'); sel.classList.add('right'); b.classList.add('right'); sel.disabled = true; b.disabled = true;
+      matched++; const p = pairs[+b.dataset.i];
+      fb.className = 'q-feedback reveal'; fb.innerHTML = '<strong>Match!</strong> ' + termify(p.why || '');
+      sel = null;
+      if (matched === pairs.length) { fb.innerHTML += '<br><strong>All matched</strong> with ' + misses + (misses === 1 ? ' miss.' : ' misses.') + ' Nothing is saved.'; if (opts.onDone) opts.onDone(); }
+    } else {
+      misses++; b.classList.add('wrong', 'shake'); setTimeout(() => b.classList.remove('wrong', 'shake'), 600);
+      fb.className = 'q-feedback retry'; fb.textContent = 'Not that one. Look at the words again.';
+    }
+  });
+}
+
+const TERMS = {
+  'amendment': 'A change or addition to the U.S. Constitution.',
+  'ratified': 'Officially approved by enough states to become part of the Constitution.',
+  'citizen': 'A full member of a country, with legal rights and duties.',
+  'equal protection': 'The rule that the law must treat people equally.',
+  'due process': 'The rule that the government must follow fair legal steps before it takes away your life, freedom, or property.',
+  'Black Codes': 'Laws passed in Southern states in 1865 and 1866 that took away Black people\'s freedoms and pushed them into low-paid work.',
+  'vagrancy': 'The crime of being without a job or a home. These laws were often aimed at freed Black workers.',
+  'apprentices': 'Young people who are forced or required to work for someone to learn a trade. The Black Codes used this to keep children working for free.',
+  'poll tax': 'A fee a person had to pay in order to vote.',
+  'poll taxes': 'Fees a person had to pay in order to vote.',
+  'literacy tests': 'Reading or knowledge tests that voters had to pass. Officials often used them unfairly.',
+  'grandfather clauses': 'Rules that let a man skip literacy tests or poll taxes if his grandfather could vote before 1867. That shut out Black men, whose grandfathers had been enslaved.',
+  'unenforced': 'Not carried out. A law that exists but that officials do not make people obey.',
+  'Dred Scott': 'The 1857 Supreme Court case that said Black Americans could never be citizens.',
+  'convict labor': 'Making people in prison work, sometimes for private companies, often for no pay.'
+};
+const GEARS = [
+ { n: 13, word: 'FREE', year: 'December 1865',
+   plain: 'Slavery is over. Everywhere in the United States. Forever.',
+   foots: [['One catch: the punishment clause', 'The 13th Amendment allows forced labor "as a punishment for crime." Some states used that gap. They arrested Black people for small things and forced them to work. That is called [convict labor].']],
+   day: ['Before the 13th Amendment, freedom depended on armies and presidents. The Emancipation Proclamation only covered areas in rebellion.', 'Now freedom was written into the Constitution itself. It was [ratified] in December 1865.', 'Texas ratified it in 1870, after it was readmitted to the Union.'],
+   sand: [['Black Codes (1865–66)', 'Southern states passed [Black Codes] that tried to rebuild slavery under new names. [Vagrancy] laws made having no job a crime. Courts could bind Black children as unpaid [apprentices], often to their former owners.'],
+          ['Hired out to pay a fine', 'In Mississippi, a Black person without a labor contract could be arrested, fined, and then hired out to whoever paid the fine.']],
+   hook: 'Freedom was now the law of the land. But laws only work when people are made to obey them.' },
+ { n: 14, word: 'CITIZEN', year: 'July 1868',
+   plain: 'Born here? You are a citizen. Every citizen gets equal protection of the laws. No state can take away your rights without fair legal steps.',
+   foots: [['Who was left out in 1868?', 'Most Native Americans were not treated as citizens under the 14th Amendment. Congress did not make them citizens until 1924.']],
+   day: ['It erased [Dred Scott] (1857), the Supreme Court case that said Black Americans could never be citizens.', 'It wrote [equal protection] and [due process] into the Constitution, where states had to follow them.', 'For Southern states, ratifying it was the price of rejoining the Union. Texas said no in 1866, then said yes in 1870.'],
+   sand: [['The Slaughterhouse Cases (1873)', 'The Supreme Court read the 14th Amendment so narrowly that it protected very little.'],
+          ['Colfax and Cruikshank (1873–76)', 'In 1873, in Colfax, Louisiana, a white mob killed an estimated 60 to 150 Black men after a disputed election. When some attackers were charged under federal law, the Supreme Court threw out the case in <i>U.S. v. Cruikshank</i> (1876). It said the federal government could not punish individuals for this. Only states could, and Southern states would not.']],
+   hook: 'The same words the Court shrank in 1873 were later used in <i>Brown v. Board of Education</i> (1954) and the civil rights movement. They waited decades.' },
+ { n: 15, word: 'VOTE', year: 'February 1870',
+   plain: 'The vote cannot be denied because of race, color, or having been enslaved.',
+   foots: [['Who still could not vote?', 'The 15th Amendment did not cover sex. Women could not vote in most places until the 19th Amendment in 1920.']],
+   day: ['Black men voted and won office across the South: legislators, sheriffs, and congressmen.', 'In 1870 Hiram Revels of Mississippi became the first African American U.S. senator. He filled one of the two Senate seats left empty when Mississippi\'s senators, including Jefferson Davis, quit in 1861.', 'The 15th Amendment was the legal basis for all of those elections.'],
+   sand: [['Violence and threats', 'Armed groups used threats and attacks to keep Black citizens from voting. This is named here, never pictured.'],
+          ['"Race-neutral" walls', 'The amendment bans denial because of race. So states built walls that did not mention race: [poll taxes], [literacy tests], and [grandfather clauses]. Most of these came in the 1890s and early 1900s, after federal troops had left the South.']],
+   hook: 'The 15th Amendment never left the Constitution. It waited, mostly [unenforced], until the Voting Rights Act of 1965 gave it teeth again.' }
+];
+const SCEN = [
+  { t: 'A state will not let a man vote because of his race.', a: 15, why: 'The 15th says the vote cannot be denied because of race.' },
+  { t: 'A law says a person can be held as property and forced to work without pay for life.', a: 13, why: 'The 13th ended slavery everywhere in the United States.' },
+  { t: 'A child born in Texas is told she is not a citizen.', a: 14, why: 'The 14th says anyone born here is a citizen.' },
+  { t: 'A state uses one set of courtroom rules for white citizens and another for Black citizens.', a: 14, why: 'The 14th guarantees equal protection of the laws.' },
+  { t: 'A county charges a tax at the voting booth to keep poor Black men from voting.', a: 15, why: 'The 15th bans denying the vote because of race. Poll taxes were built to do that without saying so.' },
+  { t: 'A court says no Black American can ever be a citizen.', a: 14, why: 'That was Dred Scott (1857). The 14th Amendment erased it.' },
+  { t: 'In 1866 a man born into slavery is told he still belongs to his former owner.', a: 13, why: 'Since December 1865, slavery has been against the Constitution.' },
+  { t: 'A man is told he cannot vote because he "used to be a slave."', a: 15, why: 'The 15th protects the vote regardless of "previous" enslavement.' },
+  { t: 'A state takes a family\'s property without any fair legal steps.', a: 14, why: 'The 14th requires due process before a state takes life, freedom, or property.' },
+  { t: 'Leaders want freedom to be the law, so no president or army can take it back.', a: 13, why: 'The 13th put freedom into the Constitution itself.' }
+];
+
+/* ---- gears ---- */
+function gearPath(cx, cy, ro, ri, n, phase) {
+  let d = '';
+  const step = 360 / n;
+  for (let k = 0; k < n; k++) {
+    const a = (phase + k * step) * Math.PI / 180, w = step * 0.28 * Math.PI / 180, wi = step * 0.40 * Math.PI / 180;
+    const P = (r, ang) => (cx + r * Math.cos(ang)).toFixed(1) + ' ' + (cy + r * Math.sin(ang)).toFixed(1);
+    d += (k === 0 ? 'M' : 'L') + P(ri, a - wi) + ' L' + P(ro, a - w) + ' L' + P(ro, a + w) + ' L' + P(ri, a + wi);
+  }
+  return d + 'Z';
+}
+const RO = 88, RI = 66, TEETH = 12, DIST = 158;
+function gearsSVG(orient) {
+  const horiz = orient === 'h';
+  const W = horiz ? 2 * DIST + 2 * RO + 20 : 2 * RO + 20, H = horiz ? 2 * RO + 20 : 2 * DIST + 2 * RO + 20;
+  let s = '<svg class="gearsvg" viewBox="0 0 ' + W + ' ' + H + '" role="group" aria-label="Three meshed gears: 13 FREE, 14 CITIZEN, 15 VOTE">';
+  GEARS.forEach((g, i) => {
+    const cx = horiz ? 10 + RO + i * DIST : 10 + RO, cy = horiz ? 10 + RO : 10 + RO + i * DIST;
+    // teeth point toward neighbours on axis: phase 0 for horizontal (tooth at angle 0), vertical row uses tooth at 90deg: phase 0 also works since 90 is a multiple of 30
+    const ph = i === 1 ? 15 : 0;
+    s += '<g class="gear' + (visited.has(i) ? ' v' : '') + '" tabindex="0" role="button" aria-label="' + g.n + ' ' + g.word + ' gear. Tap to turn it and open its card." data-i="' + i + '"><g class="rot" data-i="' + i + '" style="transform-origin:' + cx + 'px ' + cy + 'px">' +
+      '<path class="body" d="' + gearPath(cx, cy, RO, RI, TEETH, ph) + '"/><circle class="face" cx="' + cx + '" cy="' + cy + '" r="' + (RI - 8) + '"/></g>' +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + (RI - 8) + '" fill="none"/>' +
+      '<text class="gtext gnum" x="' + cx + '" y="' + (cy - 4) + '">' + g.n + '</text><text class="gtext gword" x="' + cx + '" y="' + (cy + 20) + '">' + g.word + '</text><text class="gtext gtap" x="' + cx + '" y="' + (cy + 38) + '">tap to turn</text></g>';
+  });
+  return s + '</svg>';
+}
+let visited = new Set(), theta = 0;
+function drawGears() { $('gvh').innerHTML = gearsSVG('h'); $('gvv').innerHTML = gearsSVG('v'); wireGears(); applyTheta(); }
+function applyTheta() { document.querySelectorAll('.rot').forEach((r) => { const i = +r.dataset.i; r.style.transform = 'rotate(' + (i === 1 ? -theta : theta) + 'deg)'; }); }
+function wireGears() {
+  document.querySelectorAll('.gear').forEach((g) => {
+    g.addEventListener('click', () => openGear(+g.dataset.i));
+    g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openGear(+g.dataset.i); } });
+  });
+}
+let tab = 0, cur = 0;
+function openGear(i) {
+  cur = i; theta += 30; applyTheta(); visited.add(i);
+  document.querySelectorAll('.gear[data-i="' + i + '"]').forEach((g) => g.classList.add('v'));
+  $('cnt').textContent = visited.size;
+  if (visited.size === 3) { $('runBtn').classList.add('show'); $('under').textContent = 'All three gears explored. Now run the machine.'; }
+  renderGear(0); openOverlay('gOverlay');
+}
+function renderGear(t) {
+  tab = t; const g = GEARS[cur];
+  const names = ['Plain words', 'The day it passed', 'Sand in the gears'];
+  let h = '<div class="gh"><span class="big">' + g.n + 'th</span><div><span class="wd" id="gTitle">' + g.word + '</span><small>' + esc(g.year) + '</small></div></div>' +
+    '<div class="tabs" role="tablist">' + names.map((n, k) => '<button type="button" role="tab" class="' + (k === 2 ? 'sandtab' : '') + '" aria-selected="' + (k === t) + '" data-k="' + k + '">' + n + '</button>').join('') + '</div><div class="panel">';
+  if (t === 0) {
+    h += '<p class="plainbig">' + termify(g.plain) + '</p>' + g.foots.map((f, j) => '<div class="foot"><button type="button" aria-expanded="false" data-j="' + j + '">▸ ' + esc(f[0]) + '</button><div class="fb">' + termify(f[1]) + '</div></div>').join('');
+  } else if (t === 1) {
+    h += g.day.map((p) => '<p>' + termify(p) + '</p>').join('');
+  } else {
+    h += g.sand.map((s) => '<div class="sandcard"><b>' + esc(s[0]) + '</b>' + termify(s[1]) + '</div>').join('') + '<div class="callout-gold hookbox"><b class="tag">The long view</b>' + termify(g.hook) + '</div>';
+  }
+  h += '</div>';
+  $('gBody').innerHTML = h;
+  $('gBody').querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => { renderGear(+b.dataset.k); if (+b.dataset.k === 2) shudder(); }));
+  $('gBody').querySelectorAll('.foot > button').forEach((b) => b.addEventListener('click', () => { const f = b.parentNode; f.classList.toggle('open'); b.setAttribute('aria-expanded', f.classList.contains('open')); b.textContent = (f.classList.contains('open') ? '▾ ' : '▸ ') + b.textContent.slice(2); }));
+}
+function shudder() { if (reduceMotion) return; const w = $('gw'); w.classList.remove('shudder'); void w.offsetWidth; w.classList.add('shudder'); }
+
+/* ---- run the machine ---- */
+let timers = [];
+function clearT() { timers.forEach(clearTimeout); timers = []; if (spin) cancelAnimationFrame(spin); spin = null; }
+let spin = null, wheelAng = 0, wheelSpeed = 0;
+function loop() { wheelAng += wheelSpeed; $('wheel').setAttribute('transform', 'rotate(' + wheelAng + ' 75 75)'); spin = requestAnimationFrame(loop); }
+const SCRIPT = [
+  [0, { year: '1865', on: [0], cap: 'The 13th Amendment turns the first gear. Slavery ends everywhere in the United States.', speed: 1.2 }],
+  [3200, { year: '1868', on: [0, 1], cap: 'The 14th turns the second. Born here means citizen, with equal protection of the law.', speed: 2 }],
+  [6400, { year: '1870', on: [0, 1, 2], cap: 'The 15th turns the third. Black men vote.', speed: 3 }],
+  [9400, { year: '1870', on: [0, 1, 2, 3], rv: true, cap: 'Hiram Revels rides the flywheel into the U.S. Senate. The machine runs: free, citizen, voter, office-holder.', speed: 3.4 }],
+  [13400, { year: '1877', on: [0, 1, 2, 3], stuck: [2, 3], sand: true, cap: 'Federal troops leave. Sand pours in: threats, violence, poll taxes, and court rulings that shrink the promises. The machine grinds almost still.', speed: 0.3 }],
+  [18400, { year: '1950s–60s', on: [0, 1, 2, 3], clean: true, cap: 'The gears never broke. In the 1950s and 60s, Americans cleaned out the sand: <i>Brown v. Board</i> (1954), the Civil Rights Act (1964), the Voting Rights Act (1965). The machine runs again.', speed: 3 }]
+];
+function stepRun(st) {
+  $('mmYear').textContent = st.year;
+  document.querySelectorAll('.mm-chip').forEach((c) => { const k = +c.dataset.k; c.classList.toggle('on', st.on.includes(k) && !(st.stuck || []).includes(k)); c.classList.toggle('stuck', (st.stuck || []).includes(k)); });
+  $('mmCap').innerHTML = st.cap; wheelSpeed = reduceMotion ? 0 : st.speed;
+  $('rv').setAttribute('opacity', st.rv ? 1 : 0);
+  const sg = $('sandg'); sg.innerHTML = '';
+  if (st.sand) { for (let i = 0; i < 26; i++) { const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('class', 'sand-dot'); c.setAttribute('r', 3.2); c.setAttribute('cx', 20 + (i * 37) % 110); c.setAttribute('cy', 18 + (i * 53) % 110); sg.appendChild(c); } }
+}
+function runMachine() {
+  clearT(); wheelAng = 0; $('mmCap').textContent = ''; document.querySelectorAll('.mm-chip').forEach((c) => c.classList.remove('on', 'stuck'));
+  $('sandg').innerHTML = ''; $('rv').setAttribute('opacity', 0);
+  loop();
+  SCRIPT.forEach(([ms, st]) => timers.push(setTimeout(() => stepRun(st), reduceMotion ? 0 : ms)));
+  if (reduceMotion) { stepRun(SCRIPT[SCRIPT.length - 1][1]); }
+}
+function skipEnd() { clearT(); stepRun(SCRIPT[SCRIPT.length - 1][1]); loop(); }
+$('runBtn').addEventListener('click', () => { openOverlay('runOverlay'); runMachine(); });
+$('mmAgain').addEventListener('click', runMachine); $('mmSkip').addEventListener('click', skipEnd);
+$('runOverlay').addEventListener('click', (e) => { if (e.target.closest('.overlay-close') || e.target === $('runOverlay')) clearT(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') clearT(); });
+
+/* ---- quiz ---- */
+function startQuiz() {
+  const labels = ['The 13th Amendment: FREE', 'The 14th Amendment: CITIZEN', 'The 15th Amendment: VOTE'];
+  const items = SCEN.map((s) => ({ prompt: s.t, options: labels, answerIndex: [13, 14, 15].indexOf(s.a), why: s.why }));
+  runQuiz($('quizRoot'), items, { keepOrder: true, doneTitle: 'You know your amendments!' });
+  openOverlay('quizOverlay');
+}
+$('startBtn').addEventListener('click', () => { $('screen-title').classList.remove('active'); $('screen-main').classList.add('active'); window.scrollTo(0, 0); });
+$('quizBtn').addEventListener('click', startQuiz);
+['gOverlay', 'runOverlay', 'quizOverlay'].forEach(wireOverlay);
+drawGears();
+// title-screen mini gears
+(function () { const g = document.getElementById('hg'); let s = ''; [0, 1, 2].forEach((i) => { const cx = 120 + i * 200, cy = 250; s += '<path d="' + gearPath(cx, cy, 62, 46, 12, i === 1 ? 15 : 0) + '" fill="#2E74B5"/><circle cx="' + cx + '" cy="' + cy + '" r="36" fill="#1B2A4A"/><text x="' + cx + '" y="' + (cy + 9) + '" text-anchor="middle" font-size="26" font-weight="700" fill="#fff" font-family="Georgia,serif">' + (13 + i) + '</text>'; }); g.innerHTML = s; })();
+</script>
+</body>
+</html>
